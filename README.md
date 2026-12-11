@@ -71,4 +71,4 @@ This repository is maintained for educational and learning purposes. Some resour
 
 ---
 
-**Happy Learning! Keep Exploring Machine Learning.** 🚀
+**Happy Learning! Keep Exploring AI & Machine Learning.** 🚀
