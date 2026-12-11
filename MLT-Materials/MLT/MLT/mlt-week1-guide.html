@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MLT Week 1 — Complete PCA Guide (From Basics)</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Manrope:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #090b10;
+  --surface: #0f1218;
+  --surface-2: #151921;
+  --surface-3: #1b202b;
+  --border: #242b3a;
+  --border-hl: #3a4462;
+  --text: #e4e7ef;
+  --text-muted: #7e8696;
+  --text-dim: #505868;
+  --accent: #6ea1f7;
+  --accent-dim: rgba(110,161,247,0.1);
+  --orange: #f5a742;
+  --orange-dim: rgba(245,167,66,0.1);
+  --green: #5ce0a8;
+  --green-dim: rgba(92,224,168,0.08);
+  --rose: #f47191;
+  --rose-dim: rgba(244,113,145,0.08);
+  --purple: #b490f7;
+  --purple-dim: rgba(180,144,247,0.1);
+  --yellow: #f5d058;
+  --yellow-dim: rgba(245,208,88,0.08);
+  --teal: #4dd6c4;
+  --teal-dim: rgba(77,214,196,0.08);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Manrope', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.8;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container { max-width: 820px; margin: 0 auto; padding: 0 24px; }
+
+/* ── HERO ── */
+.hero {
+  padding: 72px 24px 56px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content:'';position:absolute;inset:0;
+  background: radial-gradient(ellipse 50% 50% at 50% 60%, rgba(110,161,247,0.07) 0%, transparent 60%);
+}
+.hero-inner { position:relative; z-index:1; max-width:700px; margin:0 auto; }
+.hero-chip {
+  display:inline-block; padding:6px 16px; border-radius:100px;
+  font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+  background:var(--accent-dim); border:1px solid rgba(110,161,247,0.2); color:var(--accent);
+  margin-bottom:20px;
+}
+.hero h1 {
+  font-family:'Newsreader',serif; font-size:clamp(32px,5vw,52px);
+  font-weight:700; line-height:1.15; letter-spacing:-0.5px;
+}
+.hero h1 em { font-style:italic; color:var(--accent); }
+.hero-sub { font-size:16px; color:var(--text-muted); margin-top:12px; font-weight:300; }
+
+/* ── TOC ── */
+.toc {
+  background:var(--surface); border:1px solid var(--border); border-radius:16px;
+  padding:28px 32px; margin:0 auto 48px; max-width:820px;
+}
+.toc h2 { font-family:'Newsreader',serif; font-size:20px; margin-bottom:14px; }
+.toc ol { padding-left:20px; color:var(--text-muted); font-size:14px; line-height:2.2; }
+.toc ol li { cursor:pointer; }
+.toc ol li:hover { color:var(--accent); }
+.toc a { color:inherit; text-decoration:none; }
+.toc a:hover { color:var(--accent); }
+
+/* ── SECTIONS ── */
+.section {
+  padding:56px 0;
+  border-bottom:1px solid var(--border);
+}
+.section:last-of-type { border-bottom:none; }
+
+.sec-chip {
+  display:inline-block; padding:4px 12px; border-radius:6px;
+  font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px;
+  margin-bottom:12px;
+}
+.sc-prereq { background:var(--orange-dim); color:var(--orange); }
+.sc-theory { background:var(--accent-dim); color:var(--accent); }
+.sc-example { background:var(--green-dim); color:var(--green); }
+.sc-pca { background:var(--purple-dim); color:var(--purple); }
+.sc-summary { background:var(--yellow-dim); color:var(--yellow); }
+.sc-practice { background:var(--rose-dim); color:var(--rose); }
+
+.sec-title {
+  font-family:'Newsreader',serif; font-size:28px; font-weight:700;
+  line-height:1.25; margin-bottom:8px;
+}
+.sec-desc { color:var(--text-muted); margin-bottom:28px; font-size:15px; max-width:680px; }
+
+/* ── CONTENT BOXES ── */
+.concept-box {
+  background:var(--surface); border:1px solid var(--border); border-radius:14px;
+  padding:24px 28px; margin-bottom:20px;
+}
+.concept-box h3 {
+  font-size:17px; font-weight:700; margin-bottom:10px;
+  display:flex; align-items:center; gap:8px;
+}
+.concept-box p { color:var(--text-muted); font-size:15px; line-height:1.8; }
+.concept-box p strong { color:var(--text); }
+
+/* ── MATH BLOCKS ── */
+.math {
+  background:var(--surface-2); border:1px solid var(--border); border-radius:10px;
+  padding:16px 22px; margin:16px 0;
+  font-family:'Fira Code',monospace; font-size:15px;
+  color:var(--accent); line-height:2;
+  overflow-x:auto;
+  text-align:center;
+}
+
+.math.left { text-align:left; }
+
+/* ── EXAMPLE BLOCKS ── */
+.example {
+  background:linear-gradient(135deg, var(--surface), rgba(92,224,168,0.02));
+  border:1px solid rgba(92,224,168,0.15); border-radius:14px;
+  padding:28px; margin:24px 0;
+  position:relative;
+}
+.example::before {
+  content:'Worked Example';
+  position:absolute; top:-10px; left:20px;
+  background:var(--bg); padding:0 10px;
+  font-size:11px; font-weight:700; text-transform:uppercase;
+  letter-spacing:1.5px; color:var(--green);
+}
+.example h4 { font-size:16px; font-weight:700; margin-bottom:12px; margin-top:4px; }
+.example p, .example .step { font-size:14px; color:var(--text-muted); line-height:1.9; }
+.example .step { margin-bottom:14px; }
+.example .step strong { color:var(--text); }
+.example .step .math { font-size:14px; margin:8px 0; }
+
+/* ── KEY INSIGHT ── */
+.insight {
+  background:var(--yellow-dim); border:1px solid rgba(245,208,88,0.15);
+  border-radius:12px; padding:18px 22px; margin:20px 0;
+  font-size:14px; color:var(--yellow); line-height:1.7;
+}
+.insight strong { color:var(--yellow); }
+
+/* ── WARNING ── */
+.warning {
+  background:var(--rose-dim); border:1px solid rgba(244,113,145,0.15);
+  border-radius:12px; padding:18px 22px; margin:20px 0;
+  font-size:14px; color:var(--rose); line-height:1.7;
+}
+
+/* ── VISUAL DIAGRAM (ASCII) ── */
+.diagram {
+  background:var(--surface-2); border:1px solid var(--border); border-radius:12px;
+  padding:24px; margin:20px 0;
+  font-family:'Fira Code',monospace; font-size:13px;
+  color:var(--text-muted); line-height:1.6; white-space:pre;
+  overflow-x:auto; text-align:center;
+}
+
+/* ── GRID ── */
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media(max-width:640px) { .grid-2 { grid-template-columns:1fr; } }
+
+/* ── MATRIX ── */
+.matrix-table {
+  border-collapse:collapse; margin:12px auto;
+  font-family:'Fira Code',monospace; font-size:14px;
+}
+.matrix-table td {
+  padding:8px 16px; text-align:center;
+  border:1px solid var(--border); color:var(--accent);
+}
+.matrix-table .label { color:var(--text-muted); font-size:12px; border:none; font-weight:600; }
+
+/* ── STEP COUNTER ── */
+.steps { counter-reset: step-counter; }
+.step-item {
+  counter-increment: step-counter;
+  background:var(--surface); border:1px solid var(--border); border-radius:14px;
+  padding:22px 24px 22px 68px; margin-bottom:14px;
+  position:relative;
+}
+.step-item::before {
+  content: counter(step-counter);
+  position:absolute; left:22px; top:22px;
+  width:32px; height:32px; border-radius:9px;
+  background:var(--accent-dim); color:var(--accent);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:800;
+  font-family:'Manrope',sans-serif;
+}
+.step-item h4 { font-size:15px; font-weight:700; margin-bottom:6px; }
+.step-item p { font-size:14px; color:var(--text-muted); line-height:1.7; }
+
+/* ── FOOTER ── */
+footer {
+  text-align:center; padding:40px 24px; border-top:1px solid var(--border);
+  color:var(--text-dim); font-size:13px;
+}
+
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<!-- ══════ HERO ══════ -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-chip">MLT · Week 1 · Complete Teaching Guide</div>
+    <h1>Principal Component <em>Analysis</em></h1>
+    <p class="hero-sub">From eigenvalues to PCA — everything you need to teach Week 1, starting from absolute basics with worked numerical examples.</p>
+  </div>
+</section>
+
+<!-- ══════ TABLE OF CONTENTS ══════ -->
+<div class="container">
+  <div class="toc">
+    <h2>📋 Table of Contents</h2>
+    <ol>
+      <li><a href="#sec-vectors">Prerequisite: Vectors & Dot Product</a></li>
+      <li><a href="#sec-matrices">Prerequisite: Matrices & Matrix Multiplication</a></li>
+      <li><a href="#sec-eigen">Prerequisite: Eigenvalues & Eigenvectors (with 2 examples)</a></li>
+      <li><a href="#sec-stats">Prerequisite: Mean, Variance & Covariance</a></li>
+      <li><a href="#sec-what-pca">What is PCA? (The Big Picture)</a></li>
+      <li><a href="#sec-pca-algo">The PCA Algorithm — Step by Step</a></li>
+      <li><a href="#sec-pca-example">Full Worked Example: PCA on 2D Data</a></li>
+      <li><a href="#sec-choosing-k">Choosing k — How Many Components?</a></li>
+      <li><a href="#sec-reconstruction">Reconstruction & Error</a></li>
+      <li><a href="#sec-mistakes">Common Mistakes & Misconceptions</a></li>
+      <li><a href="#sec-summary">One-Page Summary</a></li>
+    </ol>
+  </div>
+</div>
+
+<!-- ══════ 1. VECTORS ══════ -->
+<section class="section" id="sec-vectors">
+  <div class="container">
+    <span class="sec-chip sc-prereq">Prerequisite 1</span>
+    <h2 class="sec-title">Vectors & Dot Product</h2>
+    <p class="sec-desc">A vector is just an ordered list of numbers. In ML, every data point is a vector — a row in your dataset.</p>
+
+    <div class="concept-box">
+      <h3>📌 What is a Vector?</h3>
+      <p>A vector in ℝⁿ is an array of n numbers. Think of it as a point in space, or an arrow from the origin to that point.</p>
+      <div class="math">
+        v = [3, 4] → a 2D vector (a point in a plane)
+        w = [1, 2, 5] → a 3D vector (a point in 3D space)
+      </div>
+      <p>In ML, if your dataset has 100 features, each data point is a vector in ℝ¹⁰⁰. PCA helps you reduce this to fewer dimensions.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="concept-box">
+        <h3>➕ Vector Addition</h3>
+        <p>Add element by element:</p>
+        <div class="math left">
+[3, 4] + [1, 2] = [4, 6]
+        </div>
+      </div>
+      <div class="concept-box">
+        <h3>✖️ Scalar Multiplication</h3>
+        <p>Multiply every element by a number:</p>
+        <div class="math left">
+3 × [2, 5] = [6, 15]
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <h3>🎯 Dot Product (Most Important!)</h3>
+      <p>The dot product of two vectors tells you <strong>how similar their directions are</strong>. Multiply corresponding elements, then add.</p>
+      <div class="math">
+a · b = a₁b₁ + a₂b₂ + ... + aₙbₙ
+      </div>
+      <div class="math left">
+[3, 4] · [1, 2] = 3×1 + 4×2 = 3 + 8 = 11
+      </div>
+      <p style="margin-top:12px;"><strong>Key properties:</strong></p>
+      <p>• If dot product = 0, vectors are <strong>perpendicular</strong> (orthogonal)</p>
+      <p>• If positive, they point in similar directions</p>
+      <p>• If negative, they point in opposite directions</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>📏 Magnitude (Length) of a Vector</h3>
+      <p>The length of vector v = [a, b] is:</p>
+      <div class="math">
+||v|| = √(a² + b²)
+      </div>
+      <div class="math left">
+||[3, 4]|| = √(9 + 16) = √25 = 5
+      </div>
+      <p>A <strong>unit vector</strong> has magnitude 1. Eigenvectors in PCA are always normalized to unit length.</p>
+    </div>
+
+    <div class="insight">💡 <strong>Why this matters for PCA:</strong> Principal components are unit vectors. The dot product (projection) of your data onto these vectors gives you the new coordinates in the reduced space.</div>
+  </div>
+</section>
+
+<!-- ══════ 2. MATRICES ══════ -->
+<section class="section" id="sec-matrices">
+  <div class="container">
+    <span class="sec-chip sc-prereq">Prerequisite 2</span>
+    <h2 class="sec-title">Matrices & Matrix Multiplication</h2>
+    <p class="sec-desc">A matrix is a grid of numbers. The covariance matrix — which PCA needs — is a square matrix.</p>
+
+    <div class="concept-box">
+      <h3>📌 What is a Matrix?</h3>
+      <p>A matrix is a 2D array of numbers. We describe it by its shape: rows × columns.</p>
+      <div class="math left">
+A = | 2  3 |   ← this is a 2×2 matrix
+    | 1  4 |     (2 rows, 2 columns)
+      </div>
+      <p style="margin-top:12px;">In ML, your entire dataset is a matrix: <strong>n rows</strong> (data points) × <strong>d columns</strong> (features).</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>✖️ Matrix × Vector</h3>
+      <p>Multiplying a matrix by a vector <strong>transforms</strong> the vector — it stretches, rotates, or reflects it.</p>
+      <div class="math left">
+| 2  3 |   | 1 |     | 2×1 + 3×2 |     | 8  |
+| 1  4 | × | 2 |  =  | 1×1 + 4×2 |  =  | 9  |
+      </div>
+      <p style="margin-top:8px;"><strong>Rule:</strong> each row of the matrix gets dot-producted with the vector.</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>🔄 Transpose</h3>
+      <p>Flip rows and columns. If A is m×n, then Aᵀ is n×m.</p>
+      <div class="math left">
+A = | 1  2  3 |        Aᵀ = | 1  4 |
+    | 4  5  6 |             | 2  5 |
+                             | 3  6 |
+      </div>
+      <p style="margin-top:8px;">You'll see Xᵀ everywhere in PCA — it's used to compute the covariance matrix.</p>
+    </div>
+
+    <div class="insight">💡 <strong>Why this matters for PCA:</strong> The covariance matrix Σ is computed as (1/n) × Xᶜᵀ × Xᶜ, where Xᶜ is the centered data matrix. Matrix multiplication is the core operation.</div>
+  </div>
+</section>
+
+<!-- ══════ 3. EIGENVALUES & EIGENVECTORS ══════ -->
+<section class="section" id="sec-eigen">
+  <div class="container">
+    <span class="sec-chip sc-prereq">Prerequisite 3 — THE KEY CONCEPT</span>
+    <h2 class="sec-title">Eigenvalues & Eigenvectors</h2>
+    <p class="sec-desc">This is THE most important prerequisite. PCA is essentially: "find the eigenvectors of the covariance matrix." If you understand this section, you understand PCA.</p>
+
+    <div class="concept-box">
+      <h3>📌 The Definition</h3>
+      <p>For a square matrix A, if there exists a non-zero vector <strong>v</strong> and a scalar <strong>λ</strong> such that:</p>
+      <div class="math" style="font-size:18px;">
+A × v = λ × v
+      </div>
+      <p>Then <strong>v</strong> is an <strong>eigenvector</strong> and <strong>λ</strong> is the corresponding <strong>eigenvalue</strong>.</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>🤔 What Does This Mean Intuitively?</h3>
+      <p>When you multiply a matrix A by most vectors, the vector changes <strong>both direction and length</strong>. But eigenvectors are special — when multiplied by A, they <strong>only get scaled</strong> (stretched or compressed), without changing direction.</p>
+      <p style="margin-top:8px;"><strong>λ > 1:</strong> the vector gets stretched</p>
+      <p><strong>0 < λ < 1:</strong> the vector gets compressed</p>
+      <p><strong>λ < 0:</strong> the vector gets flipped and scaled</p>
+      <p><strong>λ = 0:</strong> the vector gets crushed to zero</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>🔧 How to Find Eigenvalues & Eigenvectors</h3>
+      <p><strong>Step 1:</strong> Start from A·v = λ·v. Rearrange:</p>
+      <div class="math">A·v − λ·v = 0  →  (A − λI)·v = 0</div>
+      <p>where I is the identity matrix.</p>
+      <p style="margin-top:12px;"><strong>Step 2:</strong> For a non-zero v to exist, the matrix (A − λI) must be <strong>singular</strong> (non-invertible), which means:</p>
+      <div class="math" style="font-size:17px;">det(A − λI) = 0</div>
+      <p style="margin-top:12px;">This is called the <strong>characteristic equation</strong>. Solving it gives you the eigenvalues (λ values).</p>
+      <p style="margin-top:12px;"><strong>Step 3:</strong> For each eigenvalue λ, plug it back into (A − λI)·v = 0 and solve for v. That gives the eigenvector.</p>
+    </div>
+
+    <!-- ── EXAMPLE 1 ── -->
+    <div class="example">
+      <h4>Example 1: Find eigenvalues & eigenvectors of a 2×2 matrix</h4>
+
+      <div class="step">
+        <strong>Given:</strong>
+        <div class="math left">
+A = | 4  2 |
+    | 1  3 |
+        </div>
+      </div>
+
+      <div class="step">
+        <strong>Step 1: Write A − λI</strong>
+        <div class="math left">
+A − λI = | 4−λ   2  |
+         |  1   3−λ |
+        </div>
+      </div>
+
+      <div class="step">
+        <strong>Step 2: Set det(A − λI) = 0</strong>
+        <div class="math left">
+det = (4−λ)(3−λ) − (2)(1) = 0
+
+12 − 4λ − 3λ + λ² − 2 = 0
+
+λ² − 7λ + 10 = 0
+
+(λ − 5)(λ − 2) = 0
+        </div>
+        <p><strong>Eigenvalues: λ₁ = 5, λ₂ = 2</strong></p>
+      </div>
+
+      <div class="step">
+        <strong>Step 3a: Find eigenvector for λ₁ = 5</strong>
+        <p>Plug λ = 5 into (A − λI)·v = 0:</p>
+        <div class="math left">
+| 4−5   2  | | v₁ |     | −1  2 | | v₁ |     | 0 |
+|  1   3−5 | | v₂ |  =  |  1 −2 | | v₂ |  =  | 0 |
+
+Row 1: −v₁ + 2v₂ = 0  →  v₁ = 2v₂
+
+Let v₂ = 1, then v₁ = 2
+        </div>
+        <p><strong>Eigenvector for λ₁ = 5: v₁ = [2, 1]</strong></p>
+        <p style="font-size:13px;color:var(--text-dim);">Normalized: v₁ = [2/√5, 1/√5] ≈ [0.894, 0.447]</p>
+      </div>
+
+      <div class="step">
+        <strong>Step 3b: Find eigenvector for λ₂ = 2</strong>
+        <div class="math left">
+| 4−2   2  | | v₁ |     | 2  2 | | v₁ |     | 0 |
+|  1   3−2 | | v₂ |  =  | 1  1 | | v₂ |  =  | 0 |
+
+Row 1: 2v₁ + 2v₂ = 0  →  v₁ = −v₂
+
+Let v₂ = 1, then v₁ = −1
+        </div>
+        <p><strong>Eigenvector for λ₂ = 2: v₂ = [−1, 1]</strong></p>
+        <p style="font-size:13px;color:var(--text-dim);">Normalized: v₂ = [−1/√2, 1/√2] ≈ [−0.707, 0.707]</p>
+      </div>
+
+      <div class="step">
+        <strong>✅ Verification: Does A·v₁ = 5·v₁?</strong>
+        <div class="math left">
+| 4  2 | | 2 |     | 4×2 + 2×1 |     | 10 |         | 2 |
+| 1  3 | | 1 |  =  | 1×2 + 3×1 |  =  |  5 |  = 5 ×  | 1 |  ✓
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EXAMPLE 2 ── -->
+    <div class="example">
+      <h4>Example 2: Symmetric matrix (like a covariance matrix)</h4>
+
+      <div class="step">
+        <strong>Given:</strong> (This is a symmetric matrix — covariance matrices are always symmetric)
+        <div class="math left">
+A = | 5  2 |
+    | 2  2 |
+        </div>
+      </div>
+
+      <div class="step">
+        <strong>Step 1: Characteristic equation</strong>
+        <div class="math left">
+det(A − λI) = (5−λ)(2−λ) − (2)(2) = 0
+
+10 − 5λ − 2λ + λ² − 4 = 0
+
+λ² − 7λ + 6 = 0
+
+(λ − 6)(λ − 1) = 0
+        </div>
+        <p><strong>Eigenvalues: λ₁ = 6, λ₂ = 1</strong></p>
+      </div>
+
+      <div class="step">
+        <strong>Step 2a: Eigenvector for λ₁ = 6</strong>
+        <div class="math left">
+| 5−6   2  | | v₁ |     | −1  2 | | v₁ |     | 0 |
+|  2   2−6 | | v₂ |  =  |  2 −4 | | v₂ |  =  | 0 |
+
+Row 1: −v₁ + 2v₂ = 0  →  v₁ = 2v₂
+
+v₁ = [2, 1]  →  normalized: [2/√5, 1/√5]
+        </div>
+      </div>
+
+      <div class="step">
+        <strong>Step 2b: Eigenvector for λ₂ = 1</strong>
+        <div class="math left">
+| 5−1   2  | | v₁ |     | 4  2 | | v₁ |     | 0 |
+|  2   2−1 | | v₂ |  =  | 2  1 | | v₂ |  =  | 0 |
+
+Row 1: 4v₁ + 2v₂ = 0  →  v₂ = −2v₁
+
+v₂ = [1, −2]  →  normalized: [1/√5, −2/√5]
+        </div>
+      </div>
+
+      <div class="step">
+        <strong>✅ Check orthogonality:</strong>
+        <div class="math left">
+v₁ · v₂ = [2, 1] · [1, −2] = 2×1 + 1×(−2) = 2 − 2 = 0  ✓  (perpendicular!)
+        </div>
+      </div>
+    </div>
+
+    <div class="insight">💡 <strong>Key property of symmetric matrices:</strong> Their eigenvectors are always orthogonal (perpendicular). The covariance matrix is always symmetric. This means PCA always gives you perpendicular principal components — they capture independent directions of variation.</div>
+  </div>
+</section>
+
+<!-- ══════ 4. MEAN, VARIANCE, COVARIANCE ══════ -->
+<section class="section" id="sec-stats">
+  <div class="container">
+    <span class="sec-chip sc-prereq">Prerequisite 4</span>
+    <h2 class="sec-title">Mean, Variance & Covariance</h2>
+    <p class="sec-desc">These three statistics are what PCA actually computes on your data.</p>
+
+    <div class="grid-2">
+      <div class="concept-box">
+        <h3>📊 Mean (Average)</h3>
+        <p>The center of your data.</p>
+        <div class="math left">
+μ = (1/n) Σᵢ xᵢ
+        </div>
+        <p style="margin-top:8px;"><strong>Example:</strong> Data = [2, 4, 6]</p>
+        <p>μ = (2+4+6)/3 = 4</p>
+      </div>
+      <div class="concept-box">
+        <h3>📊 Variance</h3>
+        <p>How spread out the data is from the mean.</p>
+        <div class="math left">
+σ² = (1/n) Σᵢ (xᵢ − μ)²
+        </div>
+        <p style="margin-top:8px;"><strong>Example:</strong> Data = [2, 4, 6], μ = 4</p>
+        <p>σ² = [(2−4)² + (4−4)² + (6−4)²] / 3</p>
+        <p>= [4 + 0 + 4] / 3 = 8/3 ≈ 2.67</p>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <h3>📊 Covariance — How Two Variables Move Together</h3>
+      <p>Covariance measures whether two variables increase together (positive), move opposite (negative), or are unrelated (≈ 0).</p>
+      <div class="math">
+Cov(X, Y) = (1/n) Σᵢ (xᵢ − μₓ)(yᵢ − μᵧ)
+      </div>
+      <p style="margin-top:12px;"><strong>Intuition:</strong></p>
+      <p>• <strong>Cov > 0:</strong> When X goes up, Y tends to go up (e.g., height & weight)</p>
+      <p>• <strong>Cov < 0:</strong> When X goes up, Y tends to go down (e.g., speed & travel time)</p>
+      <p>• <strong>Cov ≈ 0:</strong> X and Y are unrelated</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>📊 The Covariance Matrix Σ</h3>
+      <p>For d features, the covariance matrix is a <strong>d × d symmetric matrix</strong> that packages all pairwise covariances:</p>
+      <div class="math left">
+Σ = | Var(X₁)      Cov(X₁,X₂) |
+    | Cov(X₂,X₁)  Var(X₂)     |
+      </div>
+      <p style="margin-top:8px;">Diagonal = variances. Off-diagonal = covariances. Always symmetric because Cov(X,Y) = Cov(Y,X).</p>
+      <p style="margin-top:8px;"><strong>Compact formula:</strong></p>
+      <div class="math">Σ = (1/n) Xᶜᵀ Xᶜ &nbsp;&nbsp; where Xᶜ = X − μ (centered data)</div>
+    </div>
+
+    <div class="insight">💡 <strong>Why this matters for PCA:</strong> PCA finds the eigenvectors of this covariance matrix. The eigenvector with the largest eigenvalue points in the direction of maximum variance in the data. That's the first principal component.</div>
+  </div>
+</section>
+
+<!-- ══════ 5. WHAT IS PCA? ══════ -->
+<section class="section" id="sec-what-pca">
+  <div class="container">
+    <span class="sec-chip sc-pca">PCA — The Big Picture</span>
+    <h2 class="sec-title">What is PCA and Why Do We Need It?</h2>
+    <p class="sec-desc">Now that you know the prerequisites, let's put it all together.</p>
+
+    <div class="concept-box">
+      <h3>🎯 The Problem</h3>
+      <p>You have data with many features (say, 1000 pixels in an image). Most of these features are <strong>correlated</strong> — they carry redundant information. Working with 1000 dimensions is slow, noisy, and hard to visualize.</p>
+      <p style="margin-top:8px;"><strong>Goal:</strong> Reduce to k dimensions (say, 50) while keeping as much information as possible.</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>💡 PCA's Answer</h3>
+      <p>Find the k directions in the data along which the <strong>variance is maximum</strong>. Project all data onto these k directions. These directions are the <strong>eigenvectors of the covariance matrix</strong>, and the amount of variance each captures is the corresponding <strong>eigenvalue</strong>.</p>
+    </div>
+
+    <div class="diagram">
+Original Data (2D)              After PCA (1D)
+
+    •    •                      ──────•─•──•──•──•──•──────
+  •   •    •                         (projected onto PC1)
+    •  •  •
+  •    •
+
+↑ Data has most spread           ↑ We keep only the direction
+  along a diagonal                  of maximum spread (PC1)
+    </div>
+
+    <div class="concept-box">
+      <h3>📐 What PCA Actually Computes</h3>
+      <p>Given n data points in d dimensions:</p>
+      <p><strong>1.</strong> Center the data (subtract mean from each feature)</p>
+      <p><strong>2.</strong> Compute the d×d covariance matrix Σ</p>
+      <p><strong>3.</strong> Find all d eigenvalues and eigenvectors of Σ</p>
+      <p><strong>4.</strong> Sort eigenvectors by eigenvalue (largest first)</p>
+      <p><strong>5.</strong> Pick top k eigenvectors → these are your k principal components</p>
+      <p><strong>6.</strong> Project data onto these k directions → your new k-dimensional data</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 6. PCA ALGORITHM ══════ -->
+<section class="section" id="sec-pca-algo">
+  <div class="container">
+    <span class="sec-chip sc-theory">The Algorithm</span>
+    <h2 class="sec-title">PCA — Step by Step</h2>
+    <p class="sec-desc">Here's the algorithm in precise detail. Make sure students can execute each step on paper.</p>
+
+    <div class="steps">
+      <div class="step-item">
+        <h4>Center the Data</h4>
+        <p>Compute the mean of each feature. Subtract it from every data point. This makes the data have zero mean.</p>
+        <div class="math left">μⱼ = (1/n) Σᵢ xᵢⱼ &nbsp;&nbsp;&nbsp; xᶜᵢⱼ = xᵢⱼ − μⱼ</div>
+      </div>
+
+      <div class="step-item">
+        <h4>Compute Covariance Matrix</h4>
+        <p>The covariance matrix is d×d (where d = number of features).</p>
+        <div class="math">Σ = (1/n) Xᶜᵀ Xᶜ</div>
+      </div>
+
+      <div class="step-item">
+        <h4>Eigendecompose the Covariance Matrix</h4>
+        <p>Find all eigenvalues λ₁ ≥ λ₂ ≥ ... ≥ λ_d and their corresponding eigenvectors u₁, u₂, ..., u_d.</p>
+        <div class="math">Σ uᵢ = λᵢ uᵢ &nbsp;&nbsp; for each i</div>
+      </div>
+
+      <div class="step-item">
+        <h4>Choose k Components</h4>
+        <p>Pick k based on how much variance you want to keep. The fraction of variance explained by component i is:</p>
+        <div class="math">Explained Variance Ratio = λᵢ / (λ₁ + λ₂ + ... + λ_d)</div>
+        <p>Common rule: keep enough components to explain 90–95% of total variance.</p>
+      </div>
+
+      <div class="step-item">
+        <h4>Project the Data</h4>
+        <p>Create a d×k matrix U_k by stacking the top k eigenvectors as columns. Project the centered data:</p>
+        <div class="math">Z = Xᶜ × U_k</div>
+        <p>Z is now your n×k reduced data matrix — n data points, each with only k features.</p>
+      </div>
+    </div>
+
+    <div class="warning">⚠️ <strong>Critical:</strong> You MUST center the data before computing the covariance matrix. If you skip centering, the covariance matrix is wrong and PCA gives garbage results. This is the #1 mistake beginners make.</div>
+  </div>
+</section>
+
+<!-- ══════ 7. FULL WORKED EXAMPLE ══════ -->
+<section class="section" id="sec-pca-example">
+  <div class="container">
+    <span class="sec-chip sc-example">Full Worked Example</span>
+    <h2 class="sec-title">PCA on a 2D Dataset — Every Step</h2>
+    <p class="sec-desc">We'll reduce 5 data points from 2D to 1D. Follow every calculation — this is what students need to be able to do on paper.</p>
+
+    <div class="example">
+      <h4>Given: 5 data points with 2 features (x₁, x₂)</h4>
+
+      <div class="step">
+        <strong>Raw Data:</strong>
+        <table class="matrix-table">
+          <tr><td class="label">Point</td><td class="label">x₁</td><td class="label">x₂</td></tr>
+          <tr><td class="label">A</td><td>2</td><td>4</td></tr>
+          <tr><td class="label">B</td><td>4</td><td>6</td></tr>
+          <tr><td class="label">C</td><td>6</td><td>8</td></tr>
+          <tr><td class="label">D</td><td>8</td><td>10</td></tr>
+          <tr><td class="label">E</td><td>10</td><td>12</td></tr>
+        </table>
+        <p style="margin-top:8px;font-size:13px;color:var(--text-dim);">Notice: x₂ = x₁ + 2 for all points. The two features are perfectly correlated — this is an ideal case for PCA.</p>
+      </div>
+
+      <div class="step">
+        <strong>Step 1: Compute the mean of each feature</strong>
+        <div class="math left">
+μ₁ = (2 + 4 + 6 + 8 + 10) / 5 = 30 / 5 = 6
+μ₂ = (4 + 6 + 8 + 10 + 12) / 5 = 40 / 5 = 8
+        </div>
+      </div>
+
+      <div class="step">
+        <strong>Step 2: Center the data (subtract mean)</strong>
+        <table class="matrix-table">
+          <tr><td class="label">Point</td><td class="label">x₁ − 6</td><td class="label">x₂ − 8</td></tr>
+          <tr><td class="label">A</td><td>−4</td><td>−4</td></tr>
+          <tr><td class="label">B</td><td>−2</td><td>−2</td></tr>
+          <tr><td class="label">C</td><td> 0</td><td> 0</td></tr>
+          <tr><td class="label">D</td><td> 2</td><td> 2</td></tr>
+          <tr><td class="label">E</td><td> 4</td><td> 4</td></tr>
+        </table>
+      </div>
+
+      <div class="step">
+        <strong>Step 3: Compute the covariance matrix Σ</strong>
+        <div class="math left">
+Var(x₁) = [(-4)² + (-2)² + 0² + 2² + 4²] / 5
+         = [16 + 4 + 0 + 4 + 16] / 5 = 40/5 = 8
+
+Var(x₂) = same calculation = 8
+
+Cov(x₁,x₂) = [(-4)(-4) + (-2)(-2) + (0)(0) + (2)(2) + (4)(4)] / 5
+            = [16 + 4 + 0 + 4 + 16] / 5 = 40/5 = 8
+        </div>
+        <div class="math">
+Σ = | 8  8 |
+    | 8  8 |
+        </div>
+      </div>
+
+      <div class="step">
+        <strong>Step 4: Find eigenvalues of Σ</strong>
+        <div class="math left">
+det(Σ − λI) = 0
+
+det | 8−λ   8  | = 0
+    |  8   8−λ |
+
+(8−λ)(8−λ) − 8×8 = 0
+64 − 16λ + λ² − 64 = 0
+λ² − 16λ = 0
+λ(λ − 16) = 0
+        </div>
+        <p><strong>Eigenvalues: λ₁ = 16, λ₂ = 0</strong></p>
+      </div>
+
+      <div class="step">
+        <strong>Step 5: Find eigenvectors</strong>
+        <p><strong>For λ₁ = 16:</strong></p>
+        <div class="math left">
+| 8−16   8  | | v₁ |     | −8  8 | | v₁ |     | 0 |
+|  8   8−16 | | v₂ |  =  |  8 −8 | | v₂ |  =  | 0 |
+
+Row 1: −8v₁ + 8v₂ = 0  →  v₁ = v₂
+
+v₁ = [1, 1]  →  normalized: [1/√2, 1/√2] ≈ [0.707, 0.707]
+        </div>
+
+        <p style="margin-top:12px;"><strong>For λ₂ = 0:</strong></p>
+        <div class="math left">
+| 8  8 | | v₁ |     | 0 |
+| 8  8 | | v₂ |  =  | 0 |
+
+Row 1: 8v₁ + 8v₂ = 0  →  v₁ = −v₂
+
+v₂ = [1, −1]  →  normalized: [1/√2, −1/√2] ≈ [0.707, −0.707]
+        </div>
+      </div>
+
+      <div class="step">
+        <strong>Step 6: Explained variance</strong>
+        <div class="math left">
+PC1 explains: λ₁/(λ₁+λ₂) = 16/(16+0) = 100%
+PC2 explains: λ₂/(λ₁+λ₂) = 0/(16+0) = 0%
+        </div>
+        <p><strong>Result:</strong> PC1 captures ALL the variance. We only need k=1 component. This makes sense because x₂ was perfectly correlated with x₁ — there's really only 1 independent dimension in the data.</p>
+      </div>
+
+      <div class="step">
+        <strong>Step 7: Project data onto PC1</strong>
+        <p>Projection = centered data × eigenvector = dot product of each centered point with [1/√2, 1/√2]:</p>
+        <div class="math left">
+A: [−4, −4] · [1/√2, 1/√2] = (−4−4)/√2 = −8/√2 ≈ −5.66
+B: [−2, −2] · [1/√2, 1/√2] = (−2−2)/√2 = −4/√2 ≈ −2.83
+C: [ 0,  0] · [1/√2, 1/√2] = 0
+D: [ 2,  2] · [1/√2, 1/√2] = 4/√2  ≈  2.83
+E: [ 4,  4] · [1/√2, 1/√2] = 8/√2  ≈  5.66
+        </div>
+        <p style="margin-top:8px;"><strong>We reduced 5 points from 2D → 1D with zero information loss!</strong></p>
+      </div>
+    </div>
+
+    <div class="insight">💡 <strong>What just happened:</strong> The original data lived along a diagonal line (x₂ = x₁ + 2). PCA found that diagonal direction as PC1 and projected all points onto it. The perpendicular direction (PC2) had zero variance — no information — so we could safely drop it.</div>
+  </div>
+</section>
+
+<!-- ══════ 8. CHOOSING K ══════ -->
+<section class="section" id="sec-choosing-k">
+  <div class="container">
+    <span class="sec-chip sc-theory">Choosing k</span>
+    <h2 class="sec-title">How Many Components to Keep?</h2>
+    <p class="sec-desc">In the example above, the choice was obvious (λ₂ = 0). In real data, it's less clear.</p>
+
+    <div class="grid-2">
+      <div class="concept-box">
+        <h3>📊 Method 1: Variance Threshold</h3>
+        <p>Choose k such that the top-k components explain at least <strong>90–95%</strong> of total variance:</p>
+        <div class="math left" style="font-size:13px;">
+(λ₁ + λ₂ + ... + λₖ)
+─────────────────────── ≥ 0.95
+(λ₁ + λ₂ + ... + λ_d)
+        </div>
+      </div>
+      <div class="concept-box">
+        <h3>📉 Method 2: Scree Plot</h3>
+        <p>Plot eigenvalues in decreasing order. Look for the <strong>"elbow"</strong> — the point where eigenvalues drop sharply and then flatten out. Keep components before the elbow.</p>
+        <div class="diagram" style="font-size:12px;text-align:left;">
+λ |
+  | *
+  |   *
+  |     *
+  |        *  ← elbow (choose k here)
+  |           * * * * * *
+  └──────────────────────
+    1  2  3  4  5  6  7  k
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <h3>🔢 Real-World Example</h3>
+      <p>Suppose you have eigenvalues: [50, 30, 10, 5, 3, 1, 0.5, 0.5]. Total = 100.</p>
+      <p style="margin-top:8px;">• k=1: 50/100 = 50% variance explained</p>
+      <p>• k=2: (50+30)/100 = 80% ← not enough</p>
+      <p>• <strong>k=3: (50+30+10)/100 = 90%</strong> ← good enough for many applications</p>
+      <p>• k=4: (50+30+10+5)/100 = 95% ← very good</p>
+      <p style="margin-top:8px;">You'd choose k = 3 or 4, reducing from 8 dimensions to 3–4. That's 50–62% compression.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 9. RECONSTRUCTION ══════ -->
+<section class="section" id="sec-reconstruction">
+  <div class="container">
+    <span class="sec-chip sc-theory">Reconstruction</span>
+    <h2 class="sec-title">Reconstruction & Error</h2>
+    <p class="sec-desc">After projecting to k dimensions, you can project back to the original d dimensions. The difference is the reconstruction error.</p>
+
+    <div class="concept-box">
+      <h3>🔄 Reconstruction Formula</h3>
+      <p>If Z is the k-dimensional projected data and U_k is the d×k matrix of top-k eigenvectors:</p>
+      <div class="math">
+X̃ = Z × U_kᵀ + μ &nbsp;&nbsp;(reconstructed data)
+      </div>
+      <div class="math">
+Reconstruction Error = Σᵢ ||xᵢ − x̃ᵢ||²
+      </div>
+      <p style="margin-top:8px;">This error equals the <strong>sum of the discarded eigenvalues</strong>:</p>
+      <div class="math">
+Error = λₖ₊₁ + λₖ₊₂ + ... + λ_d
+      </div>
+    </div>
+
+    <div class="insight">💡 <strong>Beautiful result:</strong> PCA is the linear dimensionality reduction that minimizes reconstruction error. No other k directions give a better approximation. This is why we pick the eigenvectors with the LARGEST eigenvalues — they capture the most variance and throw away the least information.</div>
+  </div>
+</section>
+
+<!-- ══════ 10. COMMON MISTAKES ══════ -->
+<section class="section" id="sec-mistakes">
+  <div class="container">
+    <span class="sec-chip sc-practice">Watch Out</span>
+    <h2 class="sec-title">Common Mistakes & Misconceptions</h2>
+
+    <div class="concept-box">
+      <h3>❌ Mistake 1: Forgetting to Center</h3>
+      <p>If you don't subtract the mean, the covariance matrix is wrong. PCA on uncentered data gives wrong principal components. <strong>Always center first.</strong></p>
+    </div>
+
+    <div class="concept-box">
+      <h3>❌ Mistake 2: Confusing Eigenvectors and Eigenvalues</h3>
+      <p>The <strong>eigenvector</strong> is the <em>direction</em> (the principal component itself). The <strong>eigenvalue</strong> is the <em>importance</em> (how much variance that direction captures). We sort by eigenvalue but project onto eigenvectors.</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>❌ Mistake 3: "PCA Removes Features"</h3>
+      <p>Wrong. PCA doesn't drop columns from your data. It creates <strong>new features</strong> that are linear combinations of ALL original features. PC1 might be 0.7×height + 0.3×weight — it uses both original features.</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>❌ Mistake 4: Not Scaling Features</h3>
+      <p>If feature 1 is in meters (0–2) and feature 2 is in millimeters (0–2000), feature 2 will dominate the variance and PCA. <strong>Standardize features to the same scale before PCA</strong> (unless they're already in the same units).</p>
+    </div>
+
+    <div class="concept-box">
+      <h3>❌ Mistake 5: Thinking PCA Can Capture Non-Linear Structure</h3>
+      <p>PCA only finds straight-line directions. If your data lies on a curve (like a spiral), PCA will fail. That's why <strong>Kernel PCA</strong> (Week 2) exists.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 11. SUMMARY ══════ -->
+<section class="section" id="sec-summary">
+  <div class="container">
+    <span class="sec-chip sc-summary">One-Page Summary</span>
+    <h2 class="sec-title">PCA — Everything on One Page</h2>
+
+    <div class="concept-box" style="border-color:rgba(245,208,88,0.2); background:linear-gradient(135deg, var(--surface), rgba(245,208,88,0.02));">
+      <h3>🎯 What: Dimensionality reduction via eigendecomposition of the covariance matrix</h3>
+      <p style="margin-top:16px;"><strong>Input:</strong> n data points, each with d features (an n×d matrix)</p>
+      <p><strong>Output:</strong> n data points, each with k features (an n×k matrix), where k ≪ d</p>
+
+      <p style="margin-top:20px; font-size:16px; font-weight:700; color:var(--text);">The Algorithm:</p>
+      <p style="margin-top:8px;">
+        <strong>1. Center:</strong> Xᶜ = X − μ<br>
+        <strong>2. Covariance:</strong> Σ = (1/n) XᶜᵀXᶜ<br>
+        <strong>3. Eigendecompose:</strong> Σ = UΛUᵀ (find eigenvalues & eigenvectors)<br>
+        <strong>4. Sort:</strong> Order eigenvalues λ₁ ≥ λ₂ ≥ ... ≥ λ_d<br>
+        <strong>5. Pick k:</strong> Keep top-k eigenvectors (90–95% variance explained)<br>
+        <strong>6. Project:</strong> Z = Xᶜ × U_k
+      </p>
+
+      <p style="margin-top:20px; font-size:16px; font-weight:700; color:var(--text);">Key Facts:</p>
+      <p style="margin-top:8px;">
+        • Eigenvalue λᵢ = variance captured by component i<br>
+        • Eigenvectors are orthogonal (perpendicular to each other)<br>
+        • Reconstruction error = sum of discarded eigenvalues<br>
+        • PCA gives the optimal linear dimensionality reduction (minimizes reconstruction error)<br>
+        • PCA is linear only — cannot capture curves (use Kernel PCA for that)<br>
+        • Always center data. Scale features if they're in different units.
+      </p>
+
+      <div class="math" style="margin-top:20px; font-size:16px;">
+        PCA = "Eigenvectors of the covariance matrix,
+        sorted by eigenvalue, projected onto."
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ FOOTER ══════ -->
+<footer>
+  <p>
+    MLT Week 1 — Complete PCA Teaching Guide · Based on lectures by Prof. Arun Rajkumar<br>
+    IIT Madras BS Programme · Machine Learning Techniques<br>
+    <span style="opacity:0.5;">Prepared for session delivery · 2026</span>
+  </p>
+</footer>
+
+</body>
+</html>

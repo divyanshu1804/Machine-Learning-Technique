@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MLT Orientation — Weeks 1–4</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0f14;
+    --surface: #13171e;
+    --surface-2: #1a1f2a;
+    --border: #262d3a;
+    --text: #e2e6ed;
+    --text-muted: #8891a0;
+    --accent: #60a5fa;
+    --accent-glow: rgba(96,165,250,0.15);
+    --week1: #f97316;
+    --week2: #a78bfa;
+    --week3: #34d399;
+    --week4: #f472b6;
+    --gold: #fbbf24;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 17px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    min-height: 520px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 80px 24px 60px;
+    overflow: hidden;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(96,165,250,0.08) 0%, transparent 70%);
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(rgba(96,165,250,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(96,165,250,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 20%, transparent 70%);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .badge::before {
+    content: '';
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(42px, 6vw, 72px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent), #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 19px;
+    color: var(--text-muted);
+    max-width: 620px;
+    margin-top: 20px;
+    position: relative;
+    z-index: 1;
+    font-weight: 300;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 36px;
+    position: relative;
+    z-index: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .hero-meta div {
+    text-align: center;
+  }
+
+  .hero-meta strong {
+    display: block;
+    font-size: 28px;
+    font-family: 'DM Serif Display', serif;
+    color: var(--gold);
+  }
+
+  .hero-meta small {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+  }
+
+  /* ─── CONTAINER ─── */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ─── OVERVIEW STRIP ─── */
+  .overview {
+    padding: 60px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .overview h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+
+  .overview > .container > p {
+    color: var(--text-muted);
+    max-width: 700px;
+    margin-bottom: 36px;
+    font-size: 17px;
+  }
+
+  .arc {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .arc-node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    min-width: 160px;
+    text-align: center;
+    transition: transform 0.25s, border-color 0.25s;
+  }
+
+  .arc-node:hover {
+    transform: translateY(-4px);
+  }
+
+  .arc-node .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .arc-node .title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+  }
+
+  .arc-arrow {
+    font-size: 22px;
+    color: var(--text-muted);
+    padding: 0 8px;
+  }
+
+  .w1 .label, .w1 { color: var(--week1); }
+  .w1 { border-color: rgba(249,115,22,0.3); }
+  .w2 .label, .w2-c { color: var(--week2); }
+  .w2 { border-color: rgba(167,139,250,0.3); }
+  .w3 .label, .w3-c { color: var(--week3); }
+  .w3 { border-color: rgba(52,211,153,0.3); }
+  .w4 .label, .w4-c { color: var(--week4); }
+  .w4 { border-color: rgba(244,114,182,0.3); }
+
+  /* ─── WEEK SECTIONS ─── */
+  .week-section {
+    padding: 64px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .week-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .week-num {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: #fff;
+    position: relative;
+  }
+
+  .week-num.c1 { background: linear-gradient(135deg, var(--week1), #dc2626); }
+  .week-num.c2 { background: linear-gradient(135deg, var(--week2), #7c3aed); }
+  .week-num.c3 { background: linear-gradient(135deg, var(--week3), #059669); }
+  .week-num.c4 { background: linear-gradient(135deg, var(--week4), #db2777); }
+
+  .week-header-text h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    line-height: 1.2;
+  }
+
+  .week-header-text .tagline {
+    color: var(--text-muted);
+    font-size: 16px;
+    margin-top: 4px;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 640px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    transition: border-color 0.3s;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+  }
+
+  .card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card h3 .icon {
+    font-size: 18px;
+  }
+
+  .card p {
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .card-full {
+    grid-column: 1 / -1;
+  }
+
+  .formula-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 16px 0 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    color: var(--accent);
+    text-align: center;
+    letter-spacing: 0.5px;
+    overflow-x: auto;
+  }
+
+  .key-topics {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-top: 16px;
+  }
+
+  .key-topics h3 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+
+  .topic-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .topic-tag {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    transition: background 0.2s;
+  }
+
+  .topic-tag:hover {
+    background: var(--accent-glow);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ─── CONNECTION BANNER ─── */
+  .connections {
+    padding: 64px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .connections h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    margin-bottom: 10px;
+  }
+
+  .connections > .container > p {
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    max-width: 700px;
+  }
+
+  .conn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 640px) {
+    .conn-grid { grid-template-columns: 1fr; }
+  }
+
+  .conn-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+
+  .conn-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .conn-card p {
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ─── SESSION PLAN ─── */
+  .session-plan {
+    padding: 64px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .session-plan h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    margin-bottom: 10px;
+  }
+
+  .session-plan > .container > p {
+    color: var(--text-muted);
+    margin-bottom: 32px;
+  }
+
+  .plan-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .plan-table thead {
+    background: var(--surface-2);
+  }
+
+  .plan-table th {
+    text-align: left;
+    padding: 14px 20px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .plan-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+    vertical-align: top;
+  }
+
+  .plan-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .plan-table .week-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .plan-table .wb1 { background: rgba(249,115,22,0.15); color: var(--week1); }
+  .plan-table .wb2 { background: rgba(167,139,250,0.15); color: var(--week2); }
+  .plan-table .wb3 { background: rgba(52,211,153,0.15); color: var(--week3); }
+  .plan-table .wb4 { background: rgba(244,114,182,0.15); color: var(--week4); }
+
+  .plan-table .focus {
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* ─── TIPS ─── */
+  .tips {
+    padding: 64px 0 80px;
+  }
+
+  .tips h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    margin-bottom: 24px;
+  }
+
+  .tip-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 720px) {
+    .tip-cards { grid-template-columns: 1fr; }
+  }
+
+  .tip-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 24px;
+    text-align: center;
+  }
+
+  .tip-card .emoji {
+    font-size: 36px;
+    margin-bottom: 14px;
+  }
+
+  .tip-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .tip-card p {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center;
+    padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  footer strong {
+    color: var(--text);
+  }
+
+  /* ─── PRINT ─── */
+  @media print {
+    body { background: #fff; color: #111; }
+    .hero { background: none; min-height: auto; padding: 40px 24px; }
+    .hero h1 span { -webkit-text-fill-color: #111; }
+    .card, .key-topics, .conn-card, .tip-card, .plan-table { border-color: #ddd; background: #f9f9fb; }
+    .formula-box { background: #f0f0f5; color: #1e40af; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="badge">IIT Madras · BS Programme</div>
+  <h1>Machine Learning <span>Techniques</span></h1>
+  <p class="hero-sub">
+    Orientation Guide — Weeks 1 through 4<br>
+    Based on lectures by <strong>Prof. Arun Rajkumar</strong>
+  </p>
+  <div class="hero-meta">
+    <div><strong>4</strong><small>Weeks</small></div>
+    <div><strong>6+</strong><small>Core Algorithms</small></div>
+    <div><strong>PCA → EM</strong><small>Learning Arc</small></div>
+  </div>
+</section>
+
+<!-- ═══ COURSE ARC ═══ -->
+<section class="overview">
+  <div class="container">
+    <h2>The Big Picture</h2>
+    <p>
+      Weeks 1–4 build a single coherent arc: start with reducing data dimensions, move to clustering, and end with the probabilistic machinery that unifies everything.
+    </p>
+    <div class="arc">
+      <div class="arc-node w1"><div class="label">Week 1</div><div class="title">PCA</div></div>
+      <div class="arc-arrow">→</div>
+      <div class="arc-node w2"><div class="label">Week 2</div><div class="title">Kernel PCA</div></div>
+      <div class="arc-arrow">→</div>
+      <div class="arc-node w3"><div class="label">Week 3</div><div class="title">K-Means</div></div>
+      <div class="arc-arrow">→</div>
+      <div class="arc-node w4"><div class="label">Week 4</div><div class="title">MLE · Bayes · EM</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ WEEK 1 ═══ -->
+<section class="week-section" id="week1">
+  <div class="container">
+    <div class="week-header">
+      <div class="week-num c1">W1</div>
+      <div class="week-header-text">
+        <h2>Principal Component Analysis</h2>
+        <div class="tagline">Find the directions that matter most in your data</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3><span class="icon">🎯</span> Core Idea</h3>
+        <p>Given high-dimensional data, PCA finds the orthogonal directions (principal components) along which the data varies the most. Projecting onto the top-<em>k</em> components gives the best rank-<em>k</em> approximation.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon">⚙️</span> Algorithm Steps</h3>
+        <p>Center the data (subtract mean) → Compute covariance matrix <strong>Σ</strong> → Eigen-decompose <strong>Σ = UΛU<sup>T</sup></strong> → Pick top-<em>k</em> eigenvectors → Project data onto them.</p>
+      </div>
+      <div class="card card-full">
+        <h3><span class="icon">📐</span> Key Formula</h3>
+        <p>The covariance matrix captures pairwise relationships between every feature. The eigenvectors of this matrix <em>are</em> the principal components.</p>
+        <div class="formula-box">Σ = (1/n) Xᶜᵀ Xᶜ &nbsp;&nbsp;where Xᶜ = X − μ</div>
+      </div>
+      <div class="card">
+        <h3><span class="icon">🔑</span> Why It Matters</h3>
+        <p>Dimensionality reduction, noise removal, visualization of high-dimensional data, and as a preprocessing step before classification or clustering.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon">⚠️</span> Limitations</h3>
+        <p>PCA is a <em>linear</em> method — it can only discover straight-line structure. It also assumes the directions of maximum variance are the most informative, which isn't always true.</p>
+      </div>
+    </div>
+
+    <div class="key-topics">
+      <h3>Key Topics to Cover</h3>
+      <div class="topic-list">
+        <span class="topic-tag">Covariance Matrix</span>
+        <span class="topic-tag">Eigenvalues & Eigenvectors</span>
+        <span class="topic-tag">Variance Explained Ratio</span>
+        <span class="topic-tag">Choosing k</span>
+        <span class="topic-tag">Reconstruction Error</span>
+        <span class="topic-tag">Data Centering</span>
+        <span class="topic-tag">Scree Plot</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ WEEK 2 ═══ -->
+<section class="week-section" id="week2">
+  <div class="container">
+    <div class="week-header">
+      <div class="week-num c2">W2</div>
+      <div class="week-header-text">
+        <h2>Kernel PCA</h2>
+        <div class="tagline">Extend PCA to capture non-linear structure via the kernel trick</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3><span class="icon">🎯</span> Core Idea</h3>
+        <p>Map data into a higher-dimensional feature space using a kernel function φ, then perform PCA in that space — <em>without</em> ever computing φ(x) explicitly. You only need the kernel matrix K.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon">🧮</span> The Kernel Trick</h3>
+        <p>Instead of computing φ(xᵢ)ᵀφ(xⱼ) — which may be infinite-dimensional — we evaluate a kernel function k(xᵢ, xⱼ) that gives the same dot product. Common kernels: RBF (Gaussian), Polynomial, Sigmoid.</p>
+      </div>
+      <div class="card card-full">
+        <h3><span class="icon">📐</span> Key Formula</h3>
+        <p>Build the n×n Gram (kernel) matrix, center it in feature space, then solve its eigenvalue problem.</p>
+        <div class="formula-box">K_ij = k(xᵢ, xⱼ) &nbsp;&nbsp;|&nbsp;&nbsp; K̃ = K − 1ₙK − K1ₙ + 1ₙK1ₙ &nbsp;&nbsp;(centering)</div>
+      </div>
+      <div class="card">
+        <h3><span class="icon">🔗</span> Link to Week 1</h3>
+        <p>If you use a linear kernel k(x,y) = xᵀy, Kernel PCA reduces exactly to standard PCA. So Week 1 is a special case of Week 2.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon">💡</span> When to Use</h3>
+        <p>When the data has non-linear structure — e.g., concentric circles, spiral patterns, manifolds — that linear PCA would miss entirely.</p>
+      </div>
+    </div>
+
+    <div class="key-topics">
+      <h3>Key Topics to Cover</h3>
+      <div class="topic-list">
+        <span class="topic-tag">Kernel Functions</span>
+        <span class="topic-tag">Gram Matrix</span>
+        <span class="topic-tag">RBF Kernel</span>
+        <span class="topic-tag">Polynomial Kernel</span>
+        <span class="topic-tag">Centering in Feature Space</span>
+        <span class="topic-tag">Mercer's Condition</span>
+        <span class="topic-tag">Feature Map φ</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ WEEK 3 ═══ -->
+<section class="week-section" id="week3">
+  <div class="container">
+    <div class="week-header">
+      <div class="week-num c3">W3</div>
+      <div class="week-header-text">
+        <h2>K-Means Clustering</h2>
+        <div class="tagline">Partition data into k groups by minimizing within-cluster distances</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3><span class="icon">🎯</span> Core Idea</h3>
+        <p>Given n data points and a target number of clusters k, iteratively assign each point to its nearest centroid, then recompute centroids as cluster means. Repeat until convergence.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon">🔄</span> Algorithm Steps</h3>
+        <p>Initialize k centroids → <strong>Assign</strong> each point to nearest centroid → <strong>Update</strong> centroids as mean of assigned points → Repeat until assignments stop changing.</p>
+      </div>
+      <div class="card card-full">
+        <h3><span class="icon">📐</span> Objective Function</h3>
+        <p>K-Means minimizes the Within-Cluster Sum of Squares (WCSS). Each iteration is guaranteed to decrease or maintain this objective — convergence is guaranteed.</p>
+        <div class="formula-box">J = Σₖ Σ_{x∈Cₖ} ‖x − μₖ‖²</div>
+      </div>
+      <div class="card">
+        <h3><span class="icon">⚠️</span> Pitfalls</h3>
+        <p>Sensitive to initialization (bad starts → bad local optima). Must choose k in advance. Assumes spherical clusters of similar size. Outliers can badly skew centroids.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon">🚀</span> K-Means++ Initialization</h3>
+        <p>Choose the first centroid randomly. Each subsequent centroid is chosen with probability proportional to D(x)² — the squared distance to the nearest existing centroid. This spreads initial seeds apart.</p>
+      </div>
+    </div>
+
+    <div class="key-topics">
+      <h3>Key Topics to Cover</h3>
+      <div class="topic-list">
+        <span class="topic-tag">Lloyd's Algorithm</span>
+        <span class="topic-tag">WCSS Objective</span>
+        <span class="topic-tag">K-Means++ Init</span>
+        <span class="topic-tag">Convergence Proof</span>
+        <span class="topic-tag">Choosing k (Elbow Method)</span>
+        <span class="topic-tag">Hard vs Soft Assignment</span>
+        <span class="topic-tag">Voronoi Partitions</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ WEEK 4 ═══ -->
+<section class="week-section" id="week4">
+  <div class="container">
+    <div class="week-header">
+      <div class="week-num c4">W4</div>
+      <div class="week-header-text">
+        <h2>Estimation, MLE, Bayesian & EM</h2>
+        <div class="tagline">The probabilistic engine that powers modern ML</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3><span class="icon">📊</span> MLE — Maximum Likelihood</h3>
+        <p>Given observed data, find the parameter θ that maximizes the probability of seeing that data. Technique: write the log-likelihood, take derivative w.r.t. θ, set to zero, solve.</p>
+        <div class="formula-box">θ̂_MLE = argmax_θ Σᵢ log P(xᵢ | θ)</div>
+      </div>
+      <div class="card">
+        <h3><span class="icon">🧠</span> Bayesian Estimation</h3>
+        <p>Don't just find a single best θ — maintain a full distribution over θ. Use Bayes' rule: posterior ∝ likelihood × prior. MAP estimation picks the mode of the posterior.</p>
+        <div class="formula-box">P(θ|data) ∝ P(data|θ) · P(θ)</div>
+      </div>
+      <div class="card card-full">
+        <h3><span class="icon">🔮</span> EM Algorithm — Expectation Maximization</h3>
+        <p>When some variables are hidden/latent, direct MLE is intractable. EM alternates: <strong>E-step</strong> — compute expected value of latent variables given current θ; <strong>M-step</strong> — maximize the expected log-likelihood to update θ. Each iteration increases the likelihood. The classic use case is fitting Gaussian Mixture Models (GMMs).</p>
+        <div class="formula-box">E-step: compute Q(θ|θ_old) = E_z [ log P(X,Z|θ) | X, θ_old ]&nbsp;&nbsp;|&nbsp;&nbsp;M-step: θ_new = argmax_θ Q(θ|θ_old)</div>
+      </div>
+      <div class="card">
+        <h3><span class="icon">🔗</span> Link to Week 3</h3>
+        <p>GMMs with EM generalize K-Means: instead of hard 0/1 assignments, each point gets a soft probability of belonging to each cluster. If you make the GMM variances go to zero, EM converges to K-Means.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon">⚖️</span> MLE vs MAP vs Full Bayesian</h3>
+        <p><strong>MLE:</strong> no prior, point estimate. <strong>MAP:</strong> adds a prior, still a point estimate. <strong>Full Bayesian:</strong> computes the entire posterior distribution — the gold standard but often intractable.</p>
+      </div>
+    </div>
+
+    <div class="key-topics">
+      <h3>Key Topics to Cover</h3>
+      <div class="topic-list">
+        <span class="topic-tag">Likelihood Function</span>
+        <span class="topic-tag">Log-Likelihood</span>
+        <span class="topic-tag">MLE Derivation</span>
+        <span class="topic-tag">Prior & Posterior</span>
+        <span class="topic-tag">MAP Estimation</span>
+        <span class="topic-tag">Gaussian Mixture Models</span>
+        <span class="topic-tag">E-step & M-step</span>
+        <span class="topic-tag">Latent Variables</span>
+        <span class="topic-tag">Convergence of EM</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONNECTIONS ═══ -->
+<section class="connections">
+  <div class="container">
+    <h2>How Everything Connects</h2>
+    <p>These four weeks are not isolated — they form a deliberate progression. Make sure students see these bridges.</p>
+    <div class="conn-grid">
+      <div class="conn-card">
+        <h3>PCA → Kernel PCA</h3>
+        <p>The <em>linear-to-nonlinear</em> upgrade. Week 1 is a special case of Week 2 (use a linear kernel). This pattern — "kernelize a linear method" — appears across ML (SVM, ridge regression, etc.).</p>
+      </div>
+      <div class="conn-card">
+        <h3>K-Means → GMM + EM</h3>
+        <p>The <em>hard-to-soft</em> upgrade. K-Means assigns each point to exactly one cluster; GMMs give a probability distribution over all clusters. EM is the algorithm that makes this tractable.</p>
+      </div>
+      <div class="conn-card">
+        <h3>Dimensionality Reduction → Clustering</h3>
+        <p>In practice, PCA is often run <em>before</em> K-Means to reduce noise and speed up clustering. Weeks 1–2 prepare the data, Weeks 3–4 find structure in it.</p>
+      </div>
+      <div class="conn-card">
+        <h3>Optimization Threads</h3>
+        <p>Every algorithm here is an iterative optimization: PCA (eigenvalue), K-Means (alternating minimization), EM (lower-bound maximization). Recognizing the shared structure helps intuition.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SESSION PLAN ═══ -->
+<section class="session-plan">
+  <div class="container">
+    <h2>Suggested Session Plan</h2>
+    <p>A recommended structure for Pankaj to follow when conducting each weekly session.</p>
+    <table class="plan-table">
+      <thead>
+        <tr>
+          <th>Week</th>
+          <th>Session Structure</th>
+          <th>Key Focus</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="week-badge wb1">Week 1</span></td>
+          <td>
+            <strong>1.</strong> Motivate with a visual example (2D scatter → 1D projection)<br>
+            <strong>2.</strong> Walk through covariance matrix construction step-by-step<br>
+            <strong>3.</strong> Numerical example: compute eigenvectors by hand (2×2 case)<br>
+            <strong>4.</strong> Discuss choosing k and reconstruction error
+          </td>
+          <td class="focus">Make sure everyone can compute PCA on a small numerical example before leaving.</td>
+        </tr>
+        <tr>
+          <td><span class="week-badge wb2">Week 2</span></td>
+          <td>
+            <strong>1.</strong> Recap PCA's limitation (draw non-linear data on board)<br>
+            <strong>2.</strong> Introduce the kernel trick with concrete kernel computations<br>
+            <strong>3.</strong> Build a small Gram matrix by hand<br>
+            <strong>4.</strong> Show how linear kernel = standard PCA
+          </td>
+          <td class="focus">Students should leave understanding <em>why</em> we kernelize and be able to compute K_ij.</td>
+        </tr>
+        <tr>
+          <td><span class="week-badge wb3">Week 3</span></td>
+          <td>
+            <strong>1.</strong> Demo: run K-Means visually on a 2D dataset (whiteboard)<br>
+            <strong>2.</strong> Write out the objective J formally<br>
+            <strong>3.</strong> Walk through K-Means++ initialization logic<br>
+            <strong>4.</strong> Discuss failure cases (wrong k, bad init, elongated clusters)
+          </td>
+          <td class="focus">Every student should be able to run 2–3 iterations of K-Means by hand on paper.</td>
+        </tr>
+        <tr>
+          <td><span class="week-badge wb4">Week 4</span></td>
+          <td>
+            <strong>1.</strong> MLE for a coin flip (Bernoulli) — derive θ̂ from scratch<br>
+            <strong>2.</strong> Add a Beta prior → derive MAP estimate<br>
+            <strong>3.</strong> Motivate latent variables → introduce EM on a 2-Gaussian mixture<br>
+            <strong>4.</strong> Show how EM generalizes K-Means (soft assignments)
+          </td>
+          <td class="focus">This is the densest week. Spend extra time on the Bernoulli MLE derivation — it anchors everything else.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ TIPS ═══ -->
+<section class="tips">
+  <div class="container">
+    <h2>Teaching Tips</h2>
+    <div class="tip-cards">
+      <div class="tip-card">
+        <div class="emoji">🧮</div>
+        <h3>Numbers First, Theory Later</h3>
+        <p>Always work through a concrete numerical example <em>before</em> writing the general formula. Students grasp abstractions better when they've seen the mechanics.</p>
+      </div>
+      <div class="tip-card">
+        <div class="emoji">🖊️</div>
+        <h3>Board Work Matters</h3>
+        <p>Derive key formulas live on the board. The act of watching a derivation unfold step-by-step builds understanding that slides can't replicate.</p>
+      </div>
+      <div class="tip-card">
+        <div class="emoji">🔗</div>
+        <h3>Always Bridge Back</h3>
+        <p>At the start of each week, spend 5 minutes connecting to the previous week. "Last week we did X. Today we'll see why that breaks when Y, and how Z fixes it."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <p>
+    MLT Orientation Guide · Weeks 1–4 · Based on lectures by <strong>Prof. Arun Rajkumar</strong><br>
+    IIT Madras BS Programme · Machine Learning Techniques<br>
+    <span style="opacity:0.5; font-size: 12px;">Prepared for session coordination · 2025</span>
+  </p>
+</footer>
+
+</body>
+</html>
